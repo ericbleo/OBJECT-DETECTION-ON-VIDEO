@@ -1,0 +1,13 @@
+# Install with:  python -m pip install -r requirements.txt
+#
+# The extra index provides the CUDA (GPU) build of PyTorch. pip prefers it
+# over the plain PyPI build where it exists (Windows/Linux). The CUDA build
+# still runs on machines without an NVIDIA GPU; main.py checks for CUDA at
+# startup and falls back to the CPU. On macOS only the PyPI build exists.
+--extra-index-url https://download.pytorch.org/whl/cu126
+
+torch==2.14.1
+torchvision==0.29.1
+ultralytics==8.4.253
+opencv-python==5.1.0.95
+numpy==2.5.5

@@ -1,13 +1,23 @@
 # TIKTOK: https://www.tiktok.com/@ericbleo
 
 import cv2
+import torch
 from ultralytics import YOLO
 
 
 class SecuritySystem:
     def __init__(self):
-        self.model = YOLO("models/yolo26l.pt")
-        self.video_path = "videos/9.mp4"
+        # Use the GPU when available, otherwise fall back to the CPU
+        cuda_available = torch.cuda.is_available()
+        self.device = 0 if cuda_available else "cpu"
+        if cuda_available:
+            print(
+                f"[INFO] CUDA available: True - using GPU: {torch.cuda.get_device_name(0)}"
+            )
+        else:
+            print("[WARNING] CUDA available: False - running on CPU (this will be slow)")
+        self.model = YOLO("models/yolo26n.pt")
+        self.video_path = "videos/1.mp4"
         self.video = cv2.VideoCapture(self.video_path)
         if not self.video.isOpened():
             raise FileNotFoundError(f"Could not open video: {self.video_path}")
@@ -150,7 +160,9 @@ class SecuritySystem:
 
             # Detect on a smaller frame for speed; draw/save on full resolution
             infer_frame = self.resize(frame, infer_scale)
-            results = self.model(infer_frame, stream=True, conf=0.5)
+            results = self.model(
+                infer_frame, stream=True, conf=0.3, device=self.device, verbose=False
+            )
 
             for r in results:
                 for box in r.boxes:
